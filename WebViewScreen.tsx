@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StatusBar, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from "react-native-webview";
 import React, { useRef } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -96,19 +97,21 @@ const WebViewScreen = () => {
   };
 
   return (
-    <WebView
-      ref={webViewRef}
-      geolocationEnabled={ true }
-      injectedJavaScript={ getGeoLocationJS() }
-      javaScriptEnabled={ true }
-      onMessage={handleMessage}
-      startInLoadingState={ true } 
-      style={[styles.webView, { marginTop: insets.top }]}
-      source={{ uri: "https://giessdeinviertel.codeforleipzig.de" }}
-      originWhitelist={whiteList}
-      allowsBackForwardNavigationGestures
-      sharedCookiesEnabled
-    />
+    <SafeAreaView style={{ flex: 1 }}>
+      <WebView
+        ref={webViewRef}
+        geolocationEnabled={ true }
+        injectedJavaScript={ getGeoLocationJS() }
+        javaScriptEnabled={ true }
+        onMessage={handleMessage}
+        startInLoadingState={ true } 
+        style={[styles.webView, { marginTop: insets.top }]}
+        source={{ uri: "https://giessdeinviertel.codeforleipzig.de" }}
+        originWhitelist={whiteList}
+        allowsBackForwardNavigationGestures
+        sharedCookiesEnabled
+      />
+    </SafeAreaView>
   );
 };
 
