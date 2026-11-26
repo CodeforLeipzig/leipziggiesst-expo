@@ -4,6 +4,8 @@ import { WebView } from "react-native-webview";
 import React, { useRef } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from 'expo-location';
+import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
 
 
 const whiteList = [
@@ -26,6 +28,11 @@ const WebViewScreen = () => {
   const locationSubscriptions = new Map<number, Location.LocationSubscription>();
   let nextWatchId = 1;
   const insets = useSafeAreaInsets();
+
+  // Nachricht an die Webseite im WebView senden
+  const postMessage = (msg: object) => {
+    webViewRef.current?.postMessage(JSON.stringify(msg));
+  };
 
   const handleMessage = async (event: any) => {
     try {
@@ -87,6 +94,41 @@ const WebViewScreen = () => {
           if (subscription) {
             subscription.remove();
             locationSubscriptions.delete(data.watchId);
+          }
+          break;
+        }
+        case 'getExpoPushToken': {
+          // Expo-Push-Token für Broadcast-Benachrichtigungen (Admin -> alle
+          // Nutzer) an die Webseite liefern; die Seite speichert ihn über
+          // Supabase in public.push_tokens
+          try {
+            const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+            const token = await Notifications.getExpoPushTokenAsync(
+              projectId ? { projectId } : undefined,
+            );
+            postMessage({
+              event: 'expoPushToken',
+              data: { token: token.data ?? null },
+            });
+          } catch (error) {
+            postMessage({
+              event: 'expoPushTokenError',
+              data: String(error),
+            });
+          }
+          break;
+        }
+        case 'removeExpoPushToken': {
+          try {
+            await Notifications.unregisterForNotificationsAsync();
+            postMessage({
+              event: 'expoPushTokenRemoved',
+            });
+          } catch (error) {
+            postMessage({
+              event: 'expoPushTokenError',
+              data: String(error),
+            });
           }
           break;
         }
