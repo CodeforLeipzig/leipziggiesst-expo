@@ -1,6 +1,6 @@
 {
   "cli": {
-    "version": "23.2.0",
+    "version": "27.11.0",
     "promptToConfigurePushNotifications": false,
     "appVersionSource": "remote"
   },

@@ -7,8 +7,10 @@ leipziggiesst mobile apps with [Expo](https://expo.dev)
 3. install dependencies `npm install`
 4. start the bundler with `npm run start` and scan the QR-Code with your phone to open the app in Expo Go
 
-## Config
-`eas update:configure`
+## Update general to latest
+`sudo npm install -g npm-check-updates`
+`ncu -u`
+`npm install`
 
 ## Install
 `npx expo install`
@@ -18,15 +20,19 @@ leipziggiesst mobile apps with [Expo](https://expo.dev)
 `npx expo install expo-updates`
 `npx eas update:configure`
 
-## Upgrade
-* [Upgrade Expo SDK](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/)
-  * update to latest expo (e.g. by hover over version in package.json)
-  * `npx expo install --fix`
-  * `npx expo-doctor`
+## Update EAS
+`sudo npm install -g eas-cli`
+`npx expo install expo-updates`
+`npx eas update:configure`
+When initial run:
+`npx eas build:configure`
 
 ## Optimize 
 * `npm install -g sharp-cli`
 * `npx expo-optimize`
+
+## Pre-check
+`npx expo-doctor`
 
 ## Build
 * `npx eas build --platform android`
