@@ -44,7 +44,8 @@
         "foregroundImage": "./assets/appicon-adaptive.png",
         "backgroundColor": "#FFFFFF"
       },
-      "package": "webviewgold.leipziggiesst"
+      "package": "webviewgold.leipziggiesst",
+      "googleServicesFile": "./google-services.json"
     },
     "extra": {
       "eas": {

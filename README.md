@@ -52,3 +52,19 @@ When initial run:
 * run
   * `export ANDROID_HOME=~/Android/Sdk`
   * `npx expo run:android`
+
+## Push-Benachrichtigungen (FCM) – google-services.json
+* Android-Package der App: `webviewgold.leipziggiesst`, Firebase-Projekt: `webviewgold-884a3`
+* Die Datei `google-services.json` liegt im Projektroot und verweist in `app.json` über `android.googleServicesFile: "./google-services.json"`. Sie ist **absichtlich committed** (EAS-Cloud-Builds brauchen sie im Repo; der API-Key darin landet sowieso in der shipped APK und ist über Package-Name + SHA-1 in Firebase eingeschränkt).
+* `expo prebuild` (läuft bei `eas build` automatisch) kopiert die Datei nach `android/app/google-services.json` und trägt das Gradle-Plugin `com.google.gms.google-services` ein – das initialisiert die `FirebaseApp` im App-Prozess.
+* Ohne diese Datei schlägt `Notifications.getExpoPushTokenAsync()` auf Android fehl mit `Default FirebaseApp is not initialized in this process webviewgold.leipziggiesst` (im Frontend im Admin-Tab „Broadcast" unter „Push-Token-Traces" als `token_error` sichtbar, siehe `frontend/src/components/notifications/store/notifications-store.ts`).
+* Bei neuem Firebase-Projekt/Package: Firebase Console → Projekteinstellungen → Android-App `webviewgold.leipziggiesst` → `google-services.json` herunterladen und hier ins Projektroot legen.
+* Lokal testen: `npx expo prebuild --platform android --no-install` muss `android/app/google-services.json` anlegen und `apply plugin: 'com.google.gms.google-services'` in `android/app/build.gradle` eintragen; danach `npx expo run:android` bzw. `npx eas build --platform android`.
+
+## Token for notification (EXPO_ACCESS_TOKEN)
+* `npx expo login` (als Account `leipziggiesstdevs`, der das EAS-Projekt in `app.json` besitzt)
+* Access Token im Expo-Dashboard erstellen (CLI-Befehl `expo token:generate` existiert ab SDK 57 nicht mehr):
+  * https://expo.dev/accounts/leipziggiesstdevs/settings/access-tokens → „Add robot" (z. B. `supabase-push`), Rolle **Viewer** genügt für reinen Push-Versand (least privilege; falls die Push-API `UNAUTHORIZED` meldet, auf Runner erhöhen), Token einmal kopieren
+* Als Supabase-Secret setzen (nie in die App/app.json):
+  * `cd ../frontend && supabase secrets set EXPO_ACCESS_TOKEN=<token> && supabase functions deploy admin`
+* Test: `curl -X POST https://exp.host/--/api/v2/push/send -H "Authorization: Bearer $EXPO_ACCESS_TOKEN" -H "Content-Type: application/json" -d '[{"to":"ExponentPushToken[DEIN_TOKEN]","title":"Test","body":"Hallo"}]'`
