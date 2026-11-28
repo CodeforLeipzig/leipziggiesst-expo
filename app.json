@@ -22,7 +22,9 @@
           "icon": "./assets/appicon.png",
           "color": "#2E7D32"
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-background-fetch"
     ],
     "updates": {
       "fallbackToCacheTimeout": 0,

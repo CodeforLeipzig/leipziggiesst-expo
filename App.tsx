@@ -6,6 +6,7 @@ import WebViewScreen from "./WebViewScreen";
 import * as Location from 'expo-location';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import { registerBackgroundSync } from './backgroundSync';
 
 // Push-Benachrichtigungen (Broadcasts der Admins) auch im Vordergrund anzeigen
 Notifications.setNotificationHandler({
@@ -21,6 +22,14 @@ Notifications.setNotificationHandler({
 export default function App() {
   const [location, setLocation] = useState<Location.LocationObject | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Hintergrund-Sync der Broadcast-Benachrichtigungen über Supabase
+  // (pollt public.notifications, meldet lokal – ganz ohne Firebase/FCM)
+  useEffect(() => {
+    registerBackgroundSync().catch((err) =>
+      console.warn('registerBackgroundSync failed:', err),
+    );
+  }, []);
 
   useEffect(() => {
     async function getCurrentLocation() {

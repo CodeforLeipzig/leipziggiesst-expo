@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import { storeSupabaseSession } from './backgroundSync';
 
 
 const whiteList = [
@@ -129,6 +130,17 @@ const WebViewScreen = () => {
               event: 'expoPushTokenError',
               data: String(error),
             });
+          }
+          break;
+        }
+        case 'supabaseSession': {
+          // Supabase-Session der Webseite für den Hintergrund-Sync
+          // (public.notifications pollen -> lokale Benachrichtigung,
+          // siehe backgroundSync.ts) in SecureStore ablegen
+          try {
+            await storeSupabaseSession(data.data);
+          } catch (error) {
+            console.warn('storeSupabaseSession failed:', error);
           }
           break;
         }

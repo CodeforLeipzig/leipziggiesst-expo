@@ -53,7 +53,18 @@ When initial run:
   * `export ANDROID_HOME=~/Android/Sdk`
   * `npx expo run:android`
 
-## Push-Benachrichtigungen (FCM) – google-services.json
+## Broadcast-Benachrichtigungen – via Supabase (ohne Firebase/FCM)
+Der Versand läuft komplett über Supabase, Firebase ist dafür nicht nötig:
+1. Admin-Broadcast (Tab „Broadcast", ohne Haken „OS-Push") legt serverseitig eine Zeile in `public.notifications` an (Edge Function `admin`).
+2. **App offen (WebView):** Supabase Realtime liefert die Benachrichtigung sofort an Badge + Seite `/notifications` (Frontend `useNotificationsRealtime`).
+3. **App geschlossen/Hintergrund:** Die Webseite übergibt nach dem Login ihre Supabase-Session an die native App (postMessage-Event `supabaseSession`, Bridge `useSupabaseSessionBridge` im Frontend). `backgroundSync.ts` registriert einen Background-Fetch-Task (min. alle 15 Minuten, auch nach Neustart), der `public.notifications` per REST pollt (RLS greift, anon key + User-JWT, Refresh-Token-Flow bei abgelaufenem Token) und für neue Einträge eine **lokale** Benachrichtigung auslöst (`Notifications.scheduleNotificationAsync`, trigger: null). Lokale Notifications brauchen kein FCM. `expo-background-fetch`, `expo-task-manager`, `expo-secure-store` sind installiert, `expo-background-fetch` als Config-Plugin in `app.json` (setzt u. a. `RECEIVE_BOOT_COMPLETED`).
+4. Debug: Im Admin-Tab „Broadcast" unter „Push-Token-Traces" sieht man u. a. `session_sent` (Session-Bridge OK) bzw. `token_error` (FCM-Pfad).
+Trade-off ohne FCM: Im geschlossenen Zustand nicht sofort, sondern erst beim nächsten Background-Fetch (Android/Doze: typisch alle 15 Min., evtl. seltener).
+
+## Optional: OS-Push via Expo/FCM (Push-Token)
+Zusätzlich zum Supabase-Sync kann ein Broadcast mit „OS-Push"-Haken als echter Push versendet werden. Dafür ist Firebase/FCM nötig:
+
+### google-services.json
 * Android-Package der App: `webviewgold.leipziggiesst`, Firebase-Projekt: `webviewgold-884a3`
 * Die Datei `google-services.json` liegt im Projektroot und verweist in `app.json` über `android.googleServicesFile: "./google-services.json"`. Sie ist **absichtlich committed** (EAS-Cloud-Builds brauchen sie im Repo; der API-Key darin landet sowieso in der shipped APK und ist über Package-Name + SHA-1 in Firebase eingeschränkt).
 * `expo prebuild` (läuft bei `eas build` automatisch) kopiert die Datei nach `android/app/google-services.json` und trägt das Gradle-Plugin `com.google.gms.google-services` ein – das initialisiert die `FirebaseApp` im App-Prozess.
@@ -61,7 +72,7 @@ When initial run:
 * Bei neuem Firebase-Projekt/Package: Firebase Console → Projekteinstellungen → Android-App `webviewgold.leipziggiesst` → `google-services.json` herunterladen und hier ins Projektroot legen.
 * Lokal testen: `npx expo prebuild --platform android --no-install` muss `android/app/google-services.json` anlegen und `apply plugin: 'com.google.gms.google-services'` in `android/app/build.gradle` eintragen; danach `npx expo run:android` bzw. `npx eas build --platform android`.
 
-## FCM-Credentials für die Expo Push API (ohne das: Ticket-Fehler `InvalidCredentials`)
+### FCM-Credentials für die Expo Push API (ohne das: Ticket-Fehler `InvalidCredentials`)
 Die Expo Push API (`exp.host/--/api/v2/push/send`) braucht für Android-Token (`ExponentPushToken[...]`) FCM-Credentials des Firebase-Projekts, zu dem der Token gehört – hier `webviewgold-884a3` (Package `webviewgold.leipziggiesst`, siehe `google-services.json`). Ohne hinterlegte Credentials antwortet die API pro Ticket mit `"Unable to retrieve the FCM server key ..."` / `details.error: "InvalidCredentials"` (im Admin-Tab „Broadcast" unter „Fehlerdetails" sichtbar).
 1. Firebase Console → Projekt **`webviewgold-884a3`** → Projekteinstellungen → Dienstkonten → „Neuen privaten Schlüssel generieren" → JSON herunterladen. Das Dienstkonto braucht die Rolle **„Firebase Cloud Messaging API Admin"** (bzw. „Firebase Admin"). Achtung: `leipziggiesst-0bcb775de04b.json` in `~/Documents` gehört zum Projekt `leipziggiesst` (Play-Submit) und funktioniert hier NICHT.
 2. `cd leipziggiesst-expo && npx expo login` (Account `leipziggiesstdevs`, Besitzer des EAS-Projekts aus `extra.eas.projectId`)
