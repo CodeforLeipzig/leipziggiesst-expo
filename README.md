@@ -61,6 +61,13 @@ When initial run:
 * Bei neuem Firebase-Projekt/Package: Firebase Console → Projekteinstellungen → Android-App `webviewgold.leipziggiesst` → `google-services.json` herunterladen und hier ins Projektroot legen.
 * Lokal testen: `npx expo prebuild --platform android --no-install` muss `android/app/google-services.json` anlegen und `apply plugin: 'com.google.gms.google-services'` in `android/app/build.gradle` eintragen; danach `npx expo run:android` bzw. `npx eas build --platform android`.
 
+## FCM-Credentials für die Expo Push API (ohne das: Ticket-Fehler `InvalidCredentials`)
+Die Expo Push API (`exp.host/--/api/v2/push/send`) braucht für Android-Token (`ExponentPushToken[...]`) FCM-Credentials des Firebase-Projekts, zu dem der Token gehört – hier `webviewgold-884a3` (Package `webviewgold.leipziggiesst`, siehe `google-services.json`). Ohne hinterlegte Credentials antwortet die API pro Ticket mit `"Unable to retrieve the FCM server key ..."` / `details.error: "InvalidCredentials"` (im Admin-Tab „Broadcast" unter „Fehlerdetails" sichtbar).
+1. Firebase Console → Projekt **`webviewgold-884a3`** → Projekteinstellungen → Dienstkonten → „Neuen privaten Schlüssel generieren" → JSON herunterladen. Das Dienstkonto braucht die Rolle **„Firebase Cloud Messaging API Admin"** (bzw. „Firebase Admin"). Achtung: `leipziggiesst-0bcb775de04b.json` in `~/Documents` gehört zum Projekt `leipziggiesst` (Play-Submit) und funktioniert hier NICHT.
+2. `cd leipziggiesst-expo && npx expo login` (Account `leipziggiesstdevs`, Besitzer des EAS-Projekts aus `extra.eas.projectId`)
+3. `npx eas credentials` → Android → App `webviewgold.leipziggiesst` → „Push Notifications" → **„Google Service Account Key JSON"** hochladen (FCM HTTP v1 API). Der Legacy-FCM-Server-Key funktioniert seit Juni 2024 nicht mehr.
+4. Broadcast im Admin-Tab testen; Restfehler der Expo-API erscheinen dort unter „Fehlerdetails".
+
 ## Token for notification (EXPO_ACCESS_TOKEN)
 * `npx expo login` (als Account `leipziggiesstdevs`, der das EAS-Projekt in `app.json` besitzt)
 * Access Token im Expo-Dashboard erstellen (CLI-Befehl `expo token:generate` existiert ab SDK 57 nicht mehr):

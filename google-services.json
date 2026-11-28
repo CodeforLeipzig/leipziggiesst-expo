@@ -1,44 +1,26 @@
 {
   "project_info": {
-    "project_number": "497651047331",
-    "firebase_url": "https://webviewgold-884a3.firebaseio.com",
-    "project_id": "webviewgold-884a3",
-    "storage_bucket": "webviewgold-884a3.appspot.com"
+    "project_number": "538025159929",
+    "project_id": "leipziggiesst",
+    "storage_bucket": "leipziggiesst.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:497651047331:android:55b5ec4a3b3dc868785816",
+        "mobilesdk_app_id": "1:538025159929:android:82b1b6d65fc45523454628",
         "android_client_info": {
           "package_name": "webviewgold.leipziggiesst"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "497651047331-aea2hdciemj96l08ngea5h8iv065qvig.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDBDTkfOYw8sCWqXWouuB5vHvW1Pz3mDzc"
+          "current_key": "AIzaSyAuLUmhG_N2rHxAYsJAj6C3DF_EXH8_vfA"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "497651047331-aea2hdciemj96l08ngea5h8iv065qvig.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "497651047331-eef8n95ces4h171ncadsjf58nk1tgnnb.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "webviewFirebaseID"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
