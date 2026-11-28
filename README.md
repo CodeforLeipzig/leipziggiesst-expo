@@ -67,6 +67,7 @@ Die Expo Push API (`exp.host/--/api/v2/push/send`) braucht für Android-Token (`
 2. `cd leipziggiesst-expo && npx expo login` (Account `leipziggiesstdevs`, Besitzer des EAS-Projekts aus `extra.eas.projectId`)
 3. `npx eas credentials` → Android → App `webviewgold.leipziggiesst` → „Push Notifications" → **„Google Service Account Key JSON"** hochladen (FCM HTTP v1 API). Der Legacy-FCM-Server-Key funktioniert seit Juni 2024 nicht mehr.
 4. Broadcast im Admin-Tab testen; Restfehler der Expo-API erscheinen dort unter „Fehlerdetails".
+5. Upload service account json to https://expo.dev/accounts/leipziggiesstdevs/projects/Leipzig-Giesst/credentials/android/webviewgold.leipziggiesst
 
 ## Token for notification (EXPO_ACCESS_TOKEN)
 * `npx expo login` (als Account `leipziggiesstdevs`, der das EAS-Projekt in `app.json` besitzt)
